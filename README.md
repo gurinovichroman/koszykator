@@ -2,7 +2,7 @@
 
 # Koszykator
 
-**Pay less for your Allegro cart, delivery included.**
+**Pay less for your Allegro cart, delivery included.** · [koszykator.apposters.com](https://koszykator.apposters.com)
 
 Koszykator is a Chrome extension for allegro.pl. When your cart holds products from several sellers, you pay for every parcel separately. Koszykator looks for the same products from other sellers, reads their delivery price lists and finds the combination with the lowest total: items plus delivery.
 
@@ -58,7 +58,7 @@ npm run build:extension   # unpacked extension in dist/extension
 
 ## Feedback
 
-Found a wrong price, an error, or a cart Koszykator can't read? [Open an issue](https://github.com/gurinovichroman/koszykator/issues). Allegro changes its pages from time to time; when the extension meets a format it doesn't know, it stops with an error instead of showing a price it isn't sure about.
+Have an idea or a wish? Share it in [Discussions → Ideas](https://github.com/gurinovichroman/koszykator/discussions/categories/ideas). Found a wrong price, an error, or a cart Koszykator can't read? [Open an issue](https://github.com/gurinovichroman/koszykator/issues). Allegro changes its pages from time to time; when the extension meets a format it doesn't know, it stops with an error instead of showing a price it isn't sure about.
 
 ## Po polsku
 
