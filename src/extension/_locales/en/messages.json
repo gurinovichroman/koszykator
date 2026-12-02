@@ -1,0 +1,374 @@
+{
+  "extName": {
+    "message": "Koszykator"
+  },
+  "extDescription": {
+    "message": "Cart optimizer for Allegro: the same products for less and in fewer parcels."
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "deliveryTitle": {
+    "message": "Delivery"
+  },
+  "methodPickup": {
+    "message": "Pickup point or parcel locker"
+  },
+  "methodCourier": {
+    "message": "Courier"
+  },
+  "smartThreshold": {
+    "message": "Smart! from"
+  },
+  "hasSmart": {
+    "message": "I have Smart!"
+  },
+  "hasSmartFromCart": {
+    "message": "As in the cart"
+  },
+  "yes": {
+    "message": "Yes"
+  },
+  "no": {
+    "message": "No"
+  },
+  "offersTitle": {
+    "message": "Offers"
+  },
+  "conditionNew": {
+    "message": "New"
+  },
+  "conditionUsed": {
+    "message": "Used"
+  },
+  "minSellerRating": {
+    "message": "Minimum positive seller ratings, %"
+  },
+  "onlySmart": {
+    "message": "Only offers with Smart!"
+  },
+  "blockedSellers": {
+    "message": "Excluded sellers (logins, one per line)"
+  },
+  "invalidAmount": {
+    "message": "Enter an amount, e.g. 45 or 45.50"
+  },
+  "invalidPercent": {
+    "message": "Enter a number from 0 to 100"
+  },
+  "atLeastOne": {
+    "message": "Choose at least one option"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "optimize": {
+    "message": "Optimize the cart"
+  },
+  "stageCart": {
+    "message": "Reading the cart…"
+  },
+  "stageOffers": {
+    "message": "Looking for other offers of these products…"
+  },
+  "stageRecheck": {
+    "message": "Checking prices and delivery of the chosen offers…"
+  },
+  "requestsMade": {
+    "message": "Requests to Allegro: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "stopped": {
+    "message": "Stopped"
+  },
+  "back": {
+    "message": "Back to settings"
+  },
+  "parcelsInsteadOf": {
+    "message": "$PARCELS$ instead of $BEFORE$",
+    "placeholders": {
+      "parcels": {
+        "content": "$1"
+      },
+      "before": {
+        "content": "$2"
+      }
+    }
+  },
+  "parcelsOne": {
+    "message": "$COUNT$ parcel",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsFew": {
+    "message": "$COUNT$ parcels",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsMany": {
+    "message": "$COUNT$ parcels",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsOther": {
+    "message": "$COUNT$ parcels",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "alreadyOptimal": {
+    "message": "Your cart is already optimal: it cannot get cheaper."
+  },
+  "notProven": {
+    "message": "The solver ran out of time: a cheaper option may exist."
+  },
+  "variantCheapest": {
+    "message": "Cheapest"
+  },
+  "variantFewestParcels": {
+    "message": "Fewest parcels"
+  },
+  "variantBalanced": {
+    "message": "Balanced"
+  },
+  "sellerRating": {
+    "message": "$PERCENT$% positive",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "goods": {
+    "message": "Goods"
+  },
+  "delivery": {
+    "message": "Delivery"
+  },
+  "deliveryFreeSmart": {
+    "message": "0 zł — Smart!"
+  },
+  "deliveryFreeSeller": {
+    "message": "0 zł — the seller's free delivery"
+  },
+  "topUpHint": {
+    "message": "$MISSING$ short of Smart!: add something from this seller and the $DELIVERY$ delivery becomes free.",
+    "placeholders": {
+      "missing": {
+        "content": "$1"
+      },
+      "delivery": {
+        "content": "$2"
+      }
+    }
+  },
+  "sellerOffers": {
+    "message": "Seller's offers"
+  },
+  "replaced": {
+    "message": "replaced"
+  },
+  "openOffer": {
+    "message": "offer"
+  },
+  "errorNotOnCart": {
+    "message": "Open your cart on allegro.pl in this tab and try again."
+  },
+  "errorReloadCart": {
+    "message": "Reload the cart page and try again."
+  },
+  "errorBlocked": {
+    "message": "Allegro paused the requests (captcha or block). The optimization stopped; try again later."
+  },
+  "errorBudget": {
+    "message": "The request limit for one optimization was reached."
+  },
+  "errorFormat": {
+    "message": "The service is temporarily unavailable: Allegro changed its page format."
+  },
+  "noOffers": {
+    "message": "One of the items has no offers matching the settings. Loosen the filters and try again."
+  },
+  "noOffersFor": {
+    "message": "No offers match the settings for “$ITEM$”. Loosen the filters and try again.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDeliveryRule": {
+    "message": "Allegro prices delivery in your cart differently than we assume. Optimization stopped so as not to show a wrong price."
+  },
+  "errorUnknown": {
+    "message": "Something went wrong."
+  },
+  "details": {
+    "message": "Details"
+  },
+  "cartTitle": {
+    "message": "Cart"
+  },
+  "pinOffer": {
+    "message": "Don't replace"
+  },
+  "cartHint": {
+    "message": "Without the tick we may buy the same product from another seller."
+  },
+  "reloadCart": {
+    "message": "Reload cart"
+  },
+  "cartLine": {
+    "message": "$QTY$ × $PRICE$ · $SELLER$",
+    "placeholders": {
+      "qty": {
+        "content": "$1"
+      },
+      "price": {
+        "content": "$2"
+      },
+      "seller": {
+        "content": "$3"
+      }
+    }
+  },
+  "applyTitle": {
+    "message": "Move to your cart"
+  },
+  "applyHint": {
+    "message": "Change your Allegro cart step by step: add the new offers first, then remove the replaced ones. Then check the cart."
+  },
+  "applyNothing": {
+    "message": "This variant is your current cart: nothing to change."
+  },
+  "stepAdd": {
+    "message": "Add $NAME$ from $SELLER$, quantity $QTY$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepSetQty": {
+    "message": "Change the quantity of $NAME$ from $SELLER$ to $QTY$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepRemove": {
+    "message": "Remove $NAME$ from $SELLER$ from the cart",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      }
+    }
+  },
+  "openNewOffers": {
+    "message": "Open the new offers"
+  },
+  "checkCart": {
+    "message": "Check the cart"
+  },
+  "cartMatches": {
+    "message": "Done: the cart matches the plan. Allegro charges $TOTAL$.",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartTotalDiffers": {
+    "message": "The offers match, but Allegro charges $ACTUAL$ instead of $PLANNED$. Check the delivery in the cart.",
+    "placeholders": {
+      "actual": {
+        "content": "$1"
+      },
+      "planned": {
+        "content": "$2"
+      }
+    }
+  },
+  "stepsLeft": {
+    "message": "Steps left: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartHasExtra": {
+    "message": "Offers in the cart that are not in the plan: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartQtyDiffers": {
+    "message": "The cart differs from the plan: check the quantities."
+  },
+  "runningTitle": {
+    "message": "Looking for a cheaper set"
+  },
+  "runningHint": {
+    "message": "Everything runs in your browser. A full run takes up to a minute."
+  },
+  "before": {
+    "message": "Was"
+  },
+  "after": {
+    "message": "now"
+  },
+  "youSave": {
+    "message": "You save"
+  },
+  "cartBreaksSettings": {
+    "message": "Some offers in your cart don’t match the settings (filters or delivery methods) or are out of stock, so they are replaced, even though it costs no less."
+  },
+  "costsMore": {
+    "message": "This variant costs $EXTRA$ more than your current cart.",
+    "placeholders": {
+      "extra": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartEmpty": {
+    "message": "The cart is empty. Add products on allegro.pl and refresh the cart."
+  }
+}

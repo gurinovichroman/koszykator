@@ -1,0 +1,374 @@
+{
+  "extName": {
+    "message": "Koszykator"
+  },
+  "extDescription": {
+    "message": "Optymalizator koszyka dla Allegro: te same produkty taniej i w mniejszej liczbie przesyłek."
+  },
+  "loading": {
+    "message": "Wczytywanie…"
+  },
+  "deliveryTitle": {
+    "message": "Dostawa"
+  },
+  "methodPickup": {
+    "message": "Punkt odbioru lub automat"
+  },
+  "methodCourier": {
+    "message": "Kurier"
+  },
+  "smartThreshold": {
+    "message": "Smart! od"
+  },
+  "hasSmart": {
+    "message": "Mam Smart!"
+  },
+  "hasSmartFromCart": {
+    "message": "Jak w koszyku"
+  },
+  "yes": {
+    "message": "Tak"
+  },
+  "no": {
+    "message": "Nie"
+  },
+  "offersTitle": {
+    "message": "Oferty"
+  },
+  "conditionNew": {
+    "message": "Nowe"
+  },
+  "conditionUsed": {
+    "message": "Używane"
+  },
+  "minSellerRating": {
+    "message": "Minimum pozytywnych ocen sprzedającego, %"
+  },
+  "onlySmart": {
+    "message": "Tylko oferty ze Smart!"
+  },
+  "blockedSellers": {
+    "message": "Pomijani sprzedający (loginy, po jednym w wierszu)"
+  },
+  "invalidAmount": {
+    "message": "Podaj kwotę, np. 45 lub 45,50"
+  },
+  "invalidPercent": {
+    "message": "Podaj liczbę od 0 do 100"
+  },
+  "atLeastOne": {
+    "message": "Wybierz co najmniej jedną opcję"
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "optimize": {
+    "message": "Optymalizuj koszyk"
+  },
+  "stageCart": {
+    "message": "Czytam koszyk…"
+  },
+  "stageOffers": {
+    "message": "Szukam innych ofert tych produktów…"
+  },
+  "stageRecheck": {
+    "message": "Sprawdzam ceny i dostawę wybranych ofert…"
+  },
+  "requestsMade": {
+    "message": "Zapytania do Allegro: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop": {
+    "message": "Zatrzymaj"
+  },
+  "stopped": {
+    "message": "Zatrzymano"
+  },
+  "back": {
+    "message": "Wróć do ustawień"
+  },
+  "parcelsInsteadOf": {
+    "message": "$PARCELS$ zamiast $BEFORE$",
+    "placeholders": {
+      "parcels": {
+        "content": "$1"
+      },
+      "before": {
+        "content": "$2"
+      }
+    }
+  },
+  "parcelsOne": {
+    "message": "$COUNT$ przesyłka",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsFew": {
+    "message": "$COUNT$ przesyłki",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsMany": {
+    "message": "$COUNT$ przesyłek",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsOther": {
+    "message": "$COUNT$ przesyłki",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "alreadyOptimal": {
+    "message": "Twój koszyk jest już optymalny: taniej się nie da."
+  },
+  "notProven": {
+    "message": "Solver nie zdążył sprawdzić wszystkich możliwości: może istnieć tańszy wariant."
+  },
+  "variantCheapest": {
+    "message": "Najtańszy"
+  },
+  "variantFewestParcels": {
+    "message": "Najmniej przesyłek"
+  },
+  "variantBalanced": {
+    "message": "Równowaga"
+  },
+  "sellerRating": {
+    "message": "$PERCENT$ % pozytywnych",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "goods": {
+    "message": "Produkty"
+  },
+  "delivery": {
+    "message": "Dostawa"
+  },
+  "deliveryFreeSmart": {
+    "message": "0 zł — Smart!"
+  },
+  "deliveryFreeSeller": {
+    "message": "0 zł — darmowa dostawa sprzedającego"
+  },
+  "topUpHint": {
+    "message": "Do Smart! brakuje $MISSING$: dobierz coś u tego sprzedawcy, a dostawa $DELIVERY$ będzie darmowa.",
+    "placeholders": {
+      "missing": {
+        "content": "$1"
+      },
+      "delivery": {
+        "content": "$2"
+      }
+    }
+  },
+  "sellerOffers": {
+    "message": "Oferty sprzedawcy"
+  },
+  "replaced": {
+    "message": "zamienione"
+  },
+  "openOffer": {
+    "message": "oferta"
+  },
+  "errorNotOnCart": {
+    "message": "Otwórz swój koszyk na allegro.pl w tej karcie i spróbuj ponownie."
+  },
+  "errorReloadCart": {
+    "message": "Odśwież stronę koszyka i spróbuj ponownie."
+  },
+  "errorBlocked": {
+    "message": "Allegro wstrzymało zapytania (captcha lub blokada). Optymalizację przerwano; spróbuj później."
+  },
+  "errorBudget": {
+    "message": "Przekroczono limit zapytań na jedną optymalizację."
+  },
+  "errorFormat": {
+    "message": "Usługa tymczasowo nie działa: Allegro zmieniło format strony."
+  },
+  "noOffers": {
+    "message": "Dla jednej z pozycji nie ma ofert spełniających ustawienia. Złagodź filtry i spróbuj ponownie."
+  },
+  "noOffersFor": {
+    "message": "Dla „$ITEM$” nie ma ofert spełniających ustawienia. Złagodź filtry i spróbuj ponownie.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDeliveryRule": {
+    "message": "Allegro liczy dostawę w Twoim koszyku inaczej, niż zakładamy. Optymalizację przerwano, żeby nie pokazać błędnej ceny."
+  },
+  "errorUnknown": {
+    "message": "Coś poszło nie tak."
+  },
+  "details": {
+    "message": "Szczegóły"
+  },
+  "cartTitle": {
+    "message": "Koszyk"
+  },
+  "pinOffer": {
+    "message": "Nie zamieniaj"
+  },
+  "cartHint": {
+    "message": "Bez zaznaczenia możemy kupić ten sam produkt u innego sprzedawcy."
+  },
+  "reloadCart": {
+    "message": "Odśwież koszyk"
+  },
+  "cartLine": {
+    "message": "$QTY$ × $PRICE$ · $SELLER$",
+    "placeholders": {
+      "qty": {
+        "content": "$1"
+      },
+      "price": {
+        "content": "$2"
+      },
+      "seller": {
+        "content": "$3"
+      }
+    }
+  },
+  "applyTitle": {
+    "message": "Przenieś do koszyka"
+  },
+  "applyHint": {
+    "message": "Zmień koszyk Allegro krok po kroku: najpierw dodaj nowe oferty, potem usuń zastąpione. Na koniec sprawdź koszyk."
+  },
+  "applyNothing": {
+    "message": "Ten wariant to Twój obecny koszyk: nic nie trzeba zmieniać."
+  },
+  "stepAdd": {
+    "message": "Dodaj $NAME$ od $SELLER$, $QTY$ szt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepSetQty": {
+    "message": "Zmień ilość $NAME$ od $SELLER$ na $QTY$ szt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepRemove": {
+    "message": "Usuń z koszyka $NAME$ od $SELLER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      }
+    }
+  },
+  "openNewOffers": {
+    "message": "Otwórz nowe oferty"
+  },
+  "checkCart": {
+    "message": "Sprawdź koszyk"
+  },
+  "cartMatches": {
+    "message": "Gotowe: koszyk zgadza się z planem. Allegro liczy $TOTAL$.",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartTotalDiffers": {
+    "message": "Oferty się zgadzają, ale Allegro liczy $ACTUAL$ zamiast $PLANNED$. Sprawdź dostawę w koszyku.",
+    "placeholders": {
+      "actual": {
+        "content": "$1"
+      },
+      "planned": {
+        "content": "$2"
+      }
+    }
+  },
+  "stepsLeft": {
+    "message": "Zostało kroków: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartHasExtra": {
+    "message": "Ofert spoza planu w koszyku: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartQtyDiffers": {
+    "message": "Koszyk różni się od planu: sprawdź ilości."
+  },
+  "runningTitle": {
+    "message": "Szukam tańszego zestawu"
+  },
+  "runningHint": {
+    "message": "Wszystko liczy się w Twojej przeglądarce. Pełny cykl trwa do minuty."
+  },
+  "before": {
+    "message": "Było"
+  },
+  "after": {
+    "message": "jest"
+  },
+  "youSave": {
+    "message": "Oszczędzasz"
+  },
+  "cartBreaksSettings": {
+    "message": "Niektóre oferty z Twojego koszyka nie spełniają ustawień (filtry lub sposoby dostawy) albo są niedostępne, więc je zamieniamy, choć taniej nie wychodzi."
+  },
+  "costsMore": {
+    "message": "Ten wariant kosztuje o $EXTRA$ więcej niż obecny koszyk.",
+    "placeholders": {
+      "extra": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartEmpty": {
+    "message": "Koszyk jest pusty. Dodaj produkty na allegro.pl i odśwież koszyk."
+  }
+}

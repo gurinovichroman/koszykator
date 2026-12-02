@@ -1,0 +1,374 @@
+{
+  "extName": {
+    "message": "Koszykator"
+  },
+  "extDescription": {
+    "message": "Оптимізатор кошика для Allegro: ті самі товари дешевше й меншою кількістю посилок."
+  },
+  "loading": {
+    "message": "Завантаження…"
+  },
+  "deliveryTitle": {
+    "message": "Доставка"
+  },
+  "methodPickup": {
+    "message": "Пункт видачі або поштомат"
+  },
+  "methodCourier": {
+    "message": "Кур'єр"
+  },
+  "smartThreshold": {
+    "message": "Smart! від"
+  },
+  "hasSmart": {
+    "message": "У мене є Smart!"
+  },
+  "hasSmartFromCart": {
+    "message": "Як у кошику"
+  },
+  "yes": {
+    "message": "Так"
+  },
+  "no": {
+    "message": "Ні"
+  },
+  "offersTitle": {
+    "message": "Пропозиції"
+  },
+  "conditionNew": {
+    "message": "Нові"
+  },
+  "conditionUsed": {
+    "message": "Вживані"
+  },
+  "minSellerRating": {
+    "message": "Мінімум позитивних оцінок продавця, %"
+  },
+  "onlySmart": {
+    "message": "Лише пропозиції зі Smart!"
+  },
+  "blockedSellers": {
+    "message": "Виключені продавці (логіни, по одному в рядку)"
+  },
+  "invalidAmount": {
+    "message": "Вкажіть суму, напр. 45 або 45,50"
+  },
+  "invalidPercent": {
+    "message": "Вкажіть число від 0 до 100"
+  },
+  "atLeastOne": {
+    "message": "Виберіть хоча б один варіант"
+  },
+  "saved": {
+    "message": "Збережено"
+  },
+  "optimize": {
+    "message": "Оптимізувати кошик"
+  },
+  "stageCart": {
+    "message": "Читаю кошик…"
+  },
+  "stageOffers": {
+    "message": "Шукаю інші пропозиції цих товарів…"
+  },
+  "stageRecheck": {
+    "message": "Перевіряю ціни й доставку вибраних пропозицій…"
+  },
+  "requestsMade": {
+    "message": "Запити до Allegro: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop": {
+    "message": "Зупинити"
+  },
+  "stopped": {
+    "message": "Зупинено"
+  },
+  "back": {
+    "message": "Назад до налаштувань"
+  },
+  "parcelsInsteadOf": {
+    "message": "$PARCELS$ замість $BEFORE$",
+    "placeholders": {
+      "parcels": {
+        "content": "$1"
+      },
+      "before": {
+        "content": "$2"
+      }
+    }
+  },
+  "parcelsOne": {
+    "message": "$COUNT$ посилка",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsFew": {
+    "message": "$COUNT$ посилки",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsMany": {
+    "message": "$COUNT$ посилок",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "parcelsOther": {
+    "message": "$COUNT$ посилки",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "alreadyOptimal": {
+    "message": "Ваш кошик уже оптимальний: дешевше не вийде."
+  },
+  "notProven": {
+    "message": "Солвер не встиг перевірити всі варіанти: може існувати дешевший."
+  },
+  "variantCheapest": {
+    "message": "Найдешевший"
+  },
+  "variantFewestParcels": {
+    "message": "Найменше посилок"
+  },
+  "variantBalanced": {
+    "message": "Баланс"
+  },
+  "sellerRating": {
+    "message": "$PERCENT$ % позитивних",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "goods": {
+    "message": "Товари"
+  },
+  "delivery": {
+    "message": "Доставка"
+  },
+  "deliveryFreeSmart": {
+    "message": "0 zł — Smart!"
+  },
+  "deliveryFreeSeller": {
+    "message": "0 zł — безкоштовна доставка продавця"
+  },
+  "topUpHint": {
+    "message": "До Smart! бракує $MISSING$: додайте щось у цього продавця, і доставка $DELIVERY$ стане безкоштовною.",
+    "placeholders": {
+      "missing": {
+        "content": "$1"
+      },
+      "delivery": {
+        "content": "$2"
+      }
+    }
+  },
+  "sellerOffers": {
+    "message": "Пропозиції продавця"
+  },
+  "replaced": {
+    "message": "замінено"
+  },
+  "openOffer": {
+    "message": "пропозиція"
+  },
+  "errorNotOnCart": {
+    "message": "Відкрийте свій кошик на allegro.pl у цій вкладці й спробуйте ще раз."
+  },
+  "errorReloadCart": {
+    "message": "Оновіть сторінку кошика й спробуйте ще раз."
+  },
+  "errorBlocked": {
+    "message": "Allegro призупинило запити (капча або блокування). Оптимізацію зупинено; спробуйте пізніше."
+  },
+  "errorBudget": {
+    "message": "Перевищено ліміт запитів на одну оптимізацію."
+  },
+  "errorFormat": {
+    "message": "Сервіс тимчасово не працює: Allegro змінило формат сторінки."
+  },
+  "noOffers": {
+    "message": "Для однієї з позицій немає пропозицій, що відповідають налаштуванням. Пом'якшіть фільтри й спробуйте ще раз."
+  },
+  "noOffersFor": {
+    "message": "Для «$ITEM$» немає пропозицій, що відповідають налаштуванням. Пом'якшіть фільтри й спробуйте ще раз.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDeliveryRule": {
+    "message": "Allegro рахує доставку у вашому кошику інакше, ніж ми припускаємо. Оптимізацію зупинено, щоб не показати неправильну ціну."
+  },
+  "errorUnknown": {
+    "message": "Щось пішло не так."
+  },
+  "details": {
+    "message": "Подробиці"
+  },
+  "cartTitle": {
+    "message": "Кошик"
+  },
+  "pinOffer": {
+    "message": "Не замінювати"
+  },
+  "cartHint": {
+    "message": "Без позначки ми можемо купити той самий товар в іншого продавця."
+  },
+  "reloadCart": {
+    "message": "Оновити кошик"
+  },
+  "cartLine": {
+    "message": "$QTY$ × $PRICE$ · $SELLER$",
+    "placeholders": {
+      "qty": {
+        "content": "$1"
+      },
+      "price": {
+        "content": "$2"
+      },
+      "seller": {
+        "content": "$3"
+      }
+    }
+  },
+  "applyTitle": {
+    "message": "Перенести в кошик"
+  },
+  "applyHint": {
+    "message": "Змініть кошик Allegro крок за кроком: спершу додайте нові пропозиції, потім видаліть замінені. Наприкінці перевірте кошик."
+  },
+  "applyNothing": {
+    "message": "Цей варіант і є вашим поточним кошиком: нічого змінювати не треба."
+  },
+  "stepAdd": {
+    "message": "Додайте $NAME$ від $SELLER$, $QTY$ шт.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepSetQty": {
+    "message": "Змініть кількість $NAME$ від $SELLER$ на $QTY$ шт.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      },
+      "qty": {
+        "content": "$3"
+      }
+    }
+  },
+  "stepRemove": {
+    "message": "Видаліть із кошика $NAME$ від $SELLER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "seller": {
+        "content": "$2"
+      }
+    }
+  },
+  "openNewOffers": {
+    "message": "Відкрити нові пропозиції"
+  },
+  "checkCart": {
+    "message": "Перевірити кошик"
+  },
+  "cartMatches": {
+    "message": "Готово: кошик збігається з планом. Allegro рахує $TOTAL$.",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartTotalDiffers": {
+    "message": "Пропозиції збігаються, але Allegro рахує $ACTUAL$ замість $PLANNED$. Перевірте доставку в кошику.",
+    "placeholders": {
+      "actual": {
+        "content": "$1"
+      },
+      "planned": {
+        "content": "$2"
+      }
+    }
+  },
+  "stepsLeft": {
+    "message": "Залишилося кроків: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartHasExtra": {
+    "message": "Пропозицій поза планом у кошику: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartQtyDiffers": {
+    "message": "Кошик відрізняється від плану: перевірте кількість."
+  },
+  "runningTitle": {
+    "message": "Шукаю дешевший набір"
+  },
+  "runningHint": {
+    "message": "Усе рахується у вашому браузері. Повний цикл триває до хвилини."
+  },
+  "before": {
+    "message": "Було"
+  },
+  "after": {
+    "message": "стало"
+  },
+  "youSave": {
+    "message": "Економія"
+  },
+  "cartBreaksSettings": {
+    "message": "Деякі пропозиції з вашого кошика не відповідають налаштуванням (фільтри або способи доставки) чи їх немає в наявності, тож ми їх замінюємо, хоча дешевше не виходить."
+  },
+  "costsMore": {
+    "message": "Цей варіант дорожчий за поточний кошик на $EXTRA$.",
+    "placeholders": {
+      "extra": {
+        "content": "$1"
+      }
+    }
+  },
+  "cartEmpty": {
+    "message": "Кошик порожній. Додайте товари на allegro.pl і оновіть кошик."
+  }
+}

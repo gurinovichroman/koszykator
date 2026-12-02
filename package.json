@@ -1,0 +1,33 @@
+{
+  "name": "koszykator",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:extension": "node scripts/build-extension.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gurinovichroman/koszykator.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/gurinovichroman/koszykator/issues"
+  },
+  "homepage": "https://github.com/gurinovichroman/koszykator#readme",
+  "description": "Allegro cart optimizer (Chrome MV3 extension)",
+  "dependencies": {
+    "highs": "^1.16.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^22.20.5",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  },
+  "private": true,
+  "type": "module"
+}
