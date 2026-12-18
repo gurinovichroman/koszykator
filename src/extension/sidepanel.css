@@ -329,6 +329,11 @@ textarea:focus {
 .check:has(input:disabled) {
   cursor: default;
 }
+/* A long method name ("Pickup point or parcel locker") wraps itself rather than pushing its threshold to a new line. */
+.row > .check:has(+ .amount) {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .amount {
   display: inline-flex;
   align-items: center;
