@@ -15,6 +15,12 @@ describe("manifest", () => {
     expect(manifest.content_scripts).toEqual([{ matches: ["https://allegro.pl/koszyk*"], js: ["content.js"], run_at: "document_idle" }]);
   });
 
+  it("lets the panel connect only to itself and the error report server", async () => {
+    const { REPORT_URL } = await import("../../src/extension/error-report.js");
+    const csp: string = read("manifest.json").content_security_policy.extension_pages;
+    expect(csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("connect-src"))).toBe(`connect-src 'self' ${new URL(REPORT_URL).origin}`);
+  });
+
   it("ships every icon it names, at the size it names", () => {
     const manifest = read("manifest.json");
     // Listed separately: the two may name different files for the same size.

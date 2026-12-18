@@ -267,6 +267,7 @@ button:disabled {
 
 /* Inputs. */
 input[inputmode],
+input[type="date"],
 textarea {
   font: inherit;
   color: var(--text);
@@ -285,7 +286,16 @@ textarea {
   width: 100%;
   resize: vertical;
 }
+input[type="date"] {
+  color-scheme: light dark;
+}
+.deliver-by-date {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 input[inputmode]:focus,
+input[type="date"]:focus,
 textarea:focus {
   outline: none;
   border-color: var(--accent);
@@ -634,6 +644,31 @@ details pre {
   word-break: break-word;
 }
 
+/* Error report: a button and what the report holds. */
+.report {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.report .btn.block,
+.report .notice,
+.report-label {
+  justify-self: stretch;
+}
+.report-label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.report p {
+  margin: 0;
+  line-height: 1.45;
+}
+
 /* Result: sticky summary, then seller cards. */
 .summary {
   padding: 12px;
@@ -738,6 +773,46 @@ details pre {
 }
 .items li:last-child {
   border-bottom: 0;
+}
+.item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.item-why {
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.changes .items {
+  margin-top: 4px;
+  padding: 0;
+}
+.change-price {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.change-price strong {
+  font-weight: 600;
+}
+.change-note {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+details.unchanged {
+  margin-top: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+.unchanged summary {
+  line-height: 1.4;
+}
+.unchanged-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
 }
 .item-name {
   display: -webkit-box;

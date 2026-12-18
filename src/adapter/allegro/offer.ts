@@ -16,6 +16,8 @@ export interface OfferDelivery {
    * 0 when one unit already reaches it: any parcel with this offer is free.
    */
   readonly smartThreshold: Grosze | null;
+  /** When the carrier delivers, as Allegro words it; read with latestDeliveryDate. */
+  readonly deliveryLabel: string | null;
 }
 
 export interface OfferPage {
@@ -26,7 +28,8 @@ export interface OfferPage {
   readonly sellerId: string;
   readonly sellerLogin: string;
   /** Share of positive ratings over the last year, in percent. */
-  readonly sellerRatingPercent: number;
+  /** null for a seller nobody has rated yet. */
+  readonly sellerRatingPercent: number | null;
   readonly sellerIsSuperSeller: boolean;
   /** The seller's own free-delivery threshold for everything bought from it; null when none. */
   readonly sellerFreeDeliveryFrom: Grosze | null;
@@ -98,7 +101,7 @@ export function parseOfferPage(html: string): OfferPage {
     listingUrl,
     sellerId: numericId(seller.get("id")),
     sellerLogin: seller.get("login").str(),
-    sellerRatingPercent: seller.get("ratings").get("lastYear").get("positive").get("percentage").percent(),
+    sellerRatingPercent: readRating(seller.get("ratings")),
     sellerIsSuperSeller: readSuperSeller(seller.get("superSeller")),
     sellerFreeDeliveryFrom: sellerFree.value === null ? null : sellerFree.get("minimalTotalPrice").money(),
     price,
@@ -107,6 +110,11 @@ export function parseOfferPage(html: string): OfferPage {
     condition: readCondition(facade.get("parameters")),
     delivery,
   };
+}
+
+// A seller nobody has rated yet gets null ratings.
+function readRating(ratings: Node): number | null {
+  return ratings.value === null ? null : ratings.get("lastYear").get("positive").get("percentage").percent();
 }
 
 // Sellers outside the programme get null rather than { active: false }.
@@ -144,8 +152,13 @@ function readDelivery(groups: Node): { delivery: OfferDelivery[]; cheapestDomest
       const nextItem = next.get("price").money();
       // Parcel pricing (optimizer parcelDelivery) relies on it; no snapshot has a dearer next unit.
       if (nextItem > firstItem) next.get("price").fail(`expected no more than the first unit, ${firstItem}`);
+      const smartThreshold = readSmartThreshold(m);
+      // With the first unit free with Smart, Allegro also shows a paid next unit as 0 with Smart.
       const nextDiscounted = next.get("discountedPrice");
-      if (nextDiscounted.value !== null && nextDiscounted.money() !== nextItem) nextDiscounted.fail(`expected ${nextItem}`);
+      if (nextDiscounted.value !== null) {
+        const d = nextDiscounted.money();
+        if (d !== nextItem && !(d === 0 && smartThreshold === 0)) nextDiscounted.fail(`expected ${nextItem}`);
+      }
       expectNull(next.get("freeDeliveryLabel"));
 
       delivery.push({
@@ -154,7 +167,8 @@ function readDelivery(groups: Node): { delivery: OfferDelivery[]; cheapestDomest
         firstItem,
         nextItem,
         packageSize: m.get("packageSize").positiveInt(),
-        smartThreshold: readSmartThreshold(m),
+        smartThreshold,
+        deliveryLabel: m.get("deliveryTimeLabel").value === null ? null : m.get("deliveryTimeLabel").str(),
       });
     }
   }
@@ -200,9 +214,9 @@ function readSmart(freebox: Node): boolean {
   return true;
 }
 
-// "27,19 zł z dostawą": Allegro's own price plus cheapest delivery, a check on our reading;
-// "darmowa dostawa" when a carrier is free of charge.
-const PRICE_WITH_DELIVERY = /^(\d{1,3}(?:[\s ]\d{3})*|\d+),(\d{2})[\s ]zł z dostawą$/;
+// "27,19 zł z dostawą", or "14 zł z dostawą" for whole zloty: Allegro's own price plus cheapest delivery,
+// a check on our reading; "darmowa dostawa" when a carrier is free of charge.
+const PRICE_WITH_DELIVERY = /^(\d{1,3}(?:[\s ]\d{3})*|\d+)(?:,(\d{2}))?[\s ]zł z dostawą$/;
 
 function checkPriceWithDelivery(label: Node, price: Grosze, cheapestDomestic: Grosze | null): void {
   if (cheapestDomestic === null) {
@@ -214,8 +228,8 @@ function checkPriceWithDelivery(label: Node, price: Grosze, cheapestDomestic: Gr
     return;
   }
   const m = PRICE_WITH_DELIVERY.exec(label.str());
-  if (!m) return label.fail('expected "zł,gr zł z dostawą"');
-  const shown = Number(m[1]!.replace(/\D/g, "")) * 100 + Number(m[2]);
+  if (!m) return label.fail('expected "zł[,gr] zł z dostawą"');
+  const shown = Number(m[1]!.replace(/\D/g, "")) * 100 + Number(m[2] ?? 0);
   if (shown !== price + cheapestDomestic) label.fail(`expected price + cheapest delivery = ${price + cheapestDomestic}`);
 }
 

@@ -1,10 +1,11 @@
 {
   "name": "koszykator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:extension": "node scripts/build-extension.mjs"
+    "build:extension": "node scripts/build-extension.mjs",
+    "deploy:reports": "node scripts/deploy-report-server.mjs"
   },
   "repository": {
     "type": "git",

@@ -26,6 +26,27 @@
   "hasSmartFromCart": {
     "message": "As in the cart"
   },
+  "deliverBy": {
+    "message": "Deliver by"
+  },
+  "deliverByAny": {
+    "message": "Any time"
+  },
+  "deliverByTomorrow": {
+    "message": "Tomorrow"
+  },
+  "deliverByDayAfter": {
+    "message": "In 2 days"
+  },
+  "deliverByWeek": {
+    "message": "In 7 days"
+  },
+  "deliverByDate": {
+    "message": "or by date"
+  },
+  "deliverByHint": {
+    "message": "By the dates Allegro shows right now. Delivery options without a date are skipped."
+  },
   "yes": {
     "message": "Yes"
   },
@@ -43,6 +64,9 @@
   },
   "minSellerRating": {
     "message": "Minimum positive seller ratings, %"
+  },
+  "includeUnratedSellers": {
+    "message": "Include sellers with no ratings yet"
   },
   "onlySmart": {
     "message": "Only offers with Smart!"
@@ -149,6 +173,9 @@
   "variantBalanced": {
     "message": "Balanced"
   },
+  "sellerNotRated": {
+    "message": "no ratings yet"
+  },
   "sellerRating": {
     "message": "$PERCENT$% positive",
     "placeholders": {
@@ -189,6 +216,20 @@
   "openOffer": {
     "message": "offer"
   },
+  "changesTitle": {
+    "message": "What changes"
+  },
+  "sameSellerOtherOffer": {
+    "message": "another offer from the same seller"
+  },
+  "unchangedSellers": {
+    "message": "Unchanged: $SELLERS$",
+    "placeholders": {
+      "sellers": {
+        "content": "$1"
+      }
+    }
+  },
   "errorNotOnCart": {
     "message": "Open your cart on allegro.pl in this tab and try again."
   },
@@ -223,6 +264,30 @@
   },
   "details": {
     "message": "Details"
+  },
+  "reportError": {
+    "message": "Report the error"
+  },
+  "reportComment": {
+    "message": "What happened before the error? (optional)"
+  },
+  "reportHint": {
+    "message": "The report goes to the extension's author: the version, the error, your settings and the addresses of the Allegro pages read, and if needed the offer pages and your cart's data (products, sellers, prices). No name, address or account details. We keep it for 90 days."
+  },
+  "privacyPolicy": {
+    "message": "Privacy policy"
+  },
+  "reportSend": {
+    "message": "Send the report"
+  },
+  "reportSending": {
+    "message": "Sending…"
+  },
+  "reportSent": {
+    "message": "Thank you! The report reached the author."
+  },
+  "reportFailed": {
+    "message": "The report could not be sent. Check your connection and try again."
   },
   "cartTitle": {
     "message": "Cart"
@@ -359,6 +424,70 @@
   },
   "cartBreaksSettings": {
     "message": "Some offers in your cart don’t match the settings (filters or delivery methods) or are out of stock, so they are replaced, even though it costs no less."
+  },
+  "cartOfferIssue": {
+    "message": "In your cart from $SELLER$: $REASONS$",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueStock": {
+    "message": "only $STOCK$ in stock",
+    "placeholders": {
+      "stock": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueCondition": {
+    "message": "its condition is off in the settings"
+  },
+  "issueConditionUnknown": {
+    "message": "its condition is unknown"
+  },
+  "issueNotSmart": {
+    "message": "no Smart!, and the settings ask for Smart! only"
+  },
+  "issueRating": {
+    "message": "$PERCENT$% positive ratings, below $MIN$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      },
+      "min": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueUnrated": {
+    "message": "the seller has no ratings yet"
+  },
+  "issueBlocked": {
+    "message": "the seller is on your excluded list"
+  },
+  "issueDelivery": {
+    "message": "ships only by: $METHODS$, which is off in the settings",
+    "placeholders": {
+      "methods": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueNoDelivery": {
+    "message": "no delivery for this quantity"
+  },
+  "issueLate": {
+    "message": "no allowed delivery arrives by $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
   },
   "costsMore": {
     "message": "This variant costs $EXTRA$ more than your current cart.",

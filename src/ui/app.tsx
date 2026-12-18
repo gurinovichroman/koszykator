@@ -5,9 +5,10 @@ import type { OptimizeResult, Progress, Stage } from "../pipeline/optimize.js";
 import { DEFAULT_SETTINGS, type UserSettings } from "../settings/settings.js";
 import { CartLines, type CartState } from "./cart-lines.js";
 import { NoOffersError } from "../pipeline/optimize.js";
-import { errorMessage } from "./errors.js";
+import { errorMessage, isReportable } from "./errors.js";
 import { t, type MessageKey } from "./i18n.js";
 import { Icon, type IconName } from "./icons.js";
+import { ReportButton } from "./report-button.js";
 import { ResultView } from "./result-view.js";
 import { SettingsForm } from "./settings-form.js";
 
@@ -20,6 +21,8 @@ export interface AppDeps {
   start(settings: UserSettings, onProgress: (progress: Progress) => void): { done: Promise<OptimizeResult>; stop(): void };
   /** Opens offer pages in background tabs (F10). */
   openTabs(urls: readonly string[]): void;
+  /** Sends the developer a report of `error`; rejects when the report server did not keep it. */
+  reportError(error: unknown, settings: UserSettings, comment: string): Promise<void>;
 }
 
 type Note = "stopped" | "saved" | "noOffers";
@@ -33,7 +36,7 @@ type Screen =
     }
   | { readonly kind: "running"; readonly progress: Progress; readonly stop: () => void }
   | { readonly kind: "result"; readonly result: OptimizeResult }
-  | { readonly kind: "error"; readonly message: MessageKey; readonly detail: string };
+  | { readonly kind: "error"; readonly message: MessageKey; readonly error: unknown };
 
 const STAGES: readonly { readonly stage: Stage; readonly label: MessageKey }[] = [
   { stage: "cart", label: "stageCart" },
@@ -60,7 +63,7 @@ export function App({ deps }: { deps: AppDeps }) {
     setCart({ kind: "loading" });
     deps.readCart().then(
       (c) => alive.current && setCart({ kind: "ready", cart: c }),
-      (e: unknown) => alive.current && setCart({ kind: "error", message: errorMessage(e) }),
+      (e: unknown) => alive.current && setCart({ kind: "error", message: errorMessage(e), error: e }),
     );
   }, [deps]);
   useEffect(() => {
@@ -101,7 +104,7 @@ export function App({ deps }: { deps: AppDeps }) {
         const message = errorMessage(e);
         // Too strict filters are not a failure: the fix is on the settings screen.
         if (message === "noOffers") return setScreen({ kind: "settings", note: "noOffers", item: e instanceof NoOffersError ? e.itemName : undefined });
-        setScreen({ kind: "error", message, detail: e instanceof Error ? e.message : String(e) });
+        setScreen({ kind: "error", message, error: e });
       },
     );
   };
@@ -176,8 +179,9 @@ export function App({ deps }: { deps: AppDeps }) {
               </div>
               <details>
                 <summary>{t("details")}</summary>
-                <pre>{screen.detail}</pre>
+                <pre>{screen.error instanceof Error ? screen.error.message : String(screen.error)}</pre>
               </details>
+              {isReportable(screen.message) && <ReportButton onReport={(comment) => deps.reportError(screen.error, settings, comment)} />}
             </section>
           </div>
           <div class="screen-foot">
@@ -198,6 +202,11 @@ export function App({ deps }: { deps: AppDeps }) {
               pinned={settings.pinnedOffers}
               onPinnedChange={(pinnedOffers) => changeSettings({ ...settings, pinnedOffers })}
               onReload={reloadCart}
+              onReport={
+                cart.kind === "error" && isReportable(cart.message)
+                  ? (comment: string) => deps.reportError(cart.error, settings, comment)
+                  : undefined
+              }
             />
             <SettingsForm settings={settings} onChange={changeSettings} />
           </main>

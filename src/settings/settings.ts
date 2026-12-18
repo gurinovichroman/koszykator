@@ -2,6 +2,7 @@
 // copy of unknown shape is read back. No chrome.* here: storage lives in the extension.
 
 import { DEFAULT_MIN_SELLER_RATING, DEFAULT_SMART_THRESHOLD } from "../constants.js";
+import { isIsoDate, type IsoDate } from "../domain/dates.js";
 import { DELIVERY_METHODS, type Condition, type DeliveryMethod, type Grosze } from "../domain/types.js";
 
 export const CONDITIONS: readonly Condition[] = ["new", "used"];
@@ -17,8 +18,12 @@ export interface UserSettings {
   readonly conditions: readonly Condition[];
   /** F3: minimum share of positive seller ratings, in percent. */
   readonly minSellerRating: number;
+  /** F3: whether sellers nobody has rated yet pass the rating filter. */
+  readonly includeUnratedSellers: boolean;
   /** F3: only offers with Smart. */
   readonly onlySmart: boolean;
+  /** F3: the latest day every parcel must arrive by; null for no limit. */
+  readonly deliverBy: IsoDate | null;
   /** F3: seller logins never to buy from. */
   readonly blockedSellers: readonly string[];
   /** F2: cart offers the user keeps as they are (rule "exact"); every other line may take any offer of its product. */
@@ -26,12 +31,14 @@ export interface UserSettings {
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  methods: ["pickup"],
+  methods: ["pickup", "courier"],
   smartThreshold: DEFAULT_SMART_THRESHOLD,
   hasSmart: null,
   conditions: ["new"],
   minSellerRating: DEFAULT_MIN_SELLER_RATING,
+  includeUnratedSellers: true,
   onlySmart: false,
+  deliverBy: null,
   blockedSellers: [],
   pinnedOffers: [],
 };
@@ -39,8 +46,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
 /**
  * Settings from storage, which may be missing, from an older version or
  * edited by hand. Each field that is not valid falls back to its default.
+ * A delivery date no later than `today` cannot be met any more and means no limit again.
  */
-export function readSettings(stored: unknown): UserSettings {
+export function readSettings(stored: unknown, today: IsoDate): UserSettings {
   const s = isRecord(stored) ? stored : {};
   const d = DEFAULT_SETTINGS;
   return {
@@ -57,7 +65,9 @@ export function readSettings(stored: unknown): UserSettings {
       typeof s.minSellerRating === "number" && s.minSellerRating >= 0 && s.minSellerRating <= 100
         ? s.minSellerRating
         : d.minSellerRating,
+    includeUnratedSellers: typeof s.includeUnratedSellers === "boolean" ? s.includeUnratedSellers : d.includeUnratedSellers,
     onlySmart: typeof s.onlySmart === "boolean" ? s.onlySmart : d.onlySmart,
+    deliverBy: isIsoDate(s.deliverBy) && s.deliverBy > today ? s.deliverBy : d.deliverBy,
     blockedSellers: Array.isArray(s.blockedSellers) ? parseLogins(s.blockedSellers.filter((x): x is string => typeof x === "string").join("\n")) : d.blockedSellers,
     pinnedOffers: Array.isArray(s.pinnedOffers)
       ? [...new Set(s.pinnedOffers.filter((x): x is string => typeof x === "string" && /^\d+$/.test(x)))]

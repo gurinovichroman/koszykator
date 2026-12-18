@@ -3,6 +3,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CurrentCart, Plan, Seller } from "../../src/domain/types.js";
+import { AllegroFormatError } from "../../src/adapter/allegro/json.js";
 import { BlockedError } from "../../src/net/queue.js";
 import { InfeasibleError } from "../../src/optimizer/index.js";
 import { NoOffersError, type OptimizeResult, type Progress } from "../../src/pipeline/optimize.js";
@@ -58,6 +59,8 @@ const result: OptimizeResult = {
     { kind: "balanced", provenOptimal: true, plan: plan(4600, ["111", "444"], true) },
   ],
   sellers,
+  cartIssues: new Map(),
+  unitPrices: new Map([["111", 1500], ["333", 1400], ["444", 1600]]),
 };
 
 let root: HTMLElement;
@@ -83,6 +86,7 @@ async function mount(readCart: () => Promise<CurrentCart> = async () => cart) {
     saveSettings: vi.fn(async () => {}),
     readCart: vi.fn(readCart),
     openTabs: vi.fn(),
+    reportError: vi.fn(async () => {}),
     start: vi.fn((_, onProgress) => {
       report = onProgress;
       return { done: new Promise<OptimizeResult>((res, rej) => ((finish = res), (fail = rej))), stop };
@@ -115,6 +119,31 @@ describe("App", () => {
     expect(root.textContent).toContain("Zapytania do Allegro: 5");
   });
 
+  it("says when a seller has no ratings yet", async () => {
+    const app = await mount();
+    await app.click("Optymalizuj koszyk");
+    await app.finish({ ...result, sellers: new Map([["1", { ...sellers.get("1")!, ratingPercent: null }]]) });
+    expect(root.textContent).toContain("brak ocen");
+    expect(root.textContent).not.toContain("% pozytywnych");
+  });
+
+  it("says why a replaced cart offer could not stay", async () => {
+    const app = await mount();
+    await app.click("Optymalizuj koszyk");
+    await app.finish({
+      ...result,
+      cartIssues: new Map([
+        [0, [{ kind: "rating", percent: 92.5, min: 95 }]],
+        [1, [{ kind: "delivery", methods: ["courier"] }, { kind: "stock", stock: 0 }, { kind: "late", by: "2026-12-21" }]],
+      ]),
+    });
+    // Pasta A stays, so its issue is not shown.
+    expect([...root.querySelectorAll(".item-why")].map((e) => e.textContent)).toEqual([
+      "W koszyku od sklep_b: dostawa tylko: Kurier, a ta jest wyłączona w ustawieniach; dostępne tylko 0 szt.; " +
+        "żadna dozwolona dostawa nie dotrze do pon., 21 gru",
+    ]);
+  });
+
   it("compares the result with the current cart (F9) and lists the parcels", async () => {
     const app = await mount();
     await app.click("Optymalizuj koszyk");
@@ -126,11 +155,43 @@ describe("App", () => {
     expect(root.textContent).toContain("99,5 % pozytywnych");
     expect(root.textContent).toContain("Do Smart! brakuje 13,00 zł: dobierz coś u tego sprzedawcy, a dostawa 10,49 zł będzie darmowa.");
     expect(root.querySelectorAll(".tag")).toHaveLength(1); // only Pasta B is replaced
+    expect(root.querySelector(".changes")!.textContent).toContain("1 × Pasta Bsklep_b 15,00 zł → sklep_a 14,00 zł");
+    expect(root.textContent).not.toContain("Bez zmian");
     expect([...root.querySelectorAll(".seller a")].map((a) => a.getAttribute("href"))).toEqual([
       "https://allegro.pl/oferta/111",
       "https://allegro.pl/oferta/333",
       "https://allegro.pl/uzytkownik/sklep_a",
     ]);
+  });
+
+  it("lists a swap within one seller and folds the sellers whose parcels stay", async () => {
+    const swap: Plan = {
+      assignments: [
+        { itemIndex: 0, offerId: "111", method: "pickup" },
+        { itemIndex: 1, offerId: "555", method: "pickup" },
+      ],
+      shipments: [
+        { sellerId: "1", smart: true, method: "pickup", itemIndices: [0], goods: 1500, delivery: 1000, smartReached: false, sellerFreeReached: false, missingToSmart: 3000 },
+        { sellerId: "2", smart: true, method: "pickup", itemIndices: [1], goods: 1200, delivery: 1000, smartReached: false, sellerFreeReached: false, missingToSmart: 3300 },
+      ],
+      goods: 2700,
+      delivery: 2000,
+      total: 4700,
+    };
+    const app = await mount();
+    await app.click("Optymalizuj koszyk");
+    await app.finish({ ...result, variants: [{ kind: "cheapest", provenOptimal: true, plan: swap }],
+      sellers: new Map([...sellers, ["2", { ...sellers.get("1")!, sellerId: "2", login: "sklep_b" }]]),
+      unitPrices: new Map([["111", 1500], ["555", 1200]]) });
+    expect(root.textContent).not.toContain("zamiast"); // two parcels before and after
+    const changes = root.querySelector(".changes")!.textContent;
+    expect(changes).toContain("sklep_b 15,00 zł → sklep_b 12,00 zł");
+    expect(changes).toContain("inna oferta tego samego sprzedawcy");
+    expect(changes).not.toContain("Pasta A");
+    const unchanged = root.querySelector("details.unchanged")!;
+    expect(unchanged.querySelector("summary")!.textContent).toBe("Bez zmian: sklep_a");
+    expect([...unchanged.querySelectorAll(".seller-head strong")].map((e) => e.textContent)).toEqual(["sklep_a"]);
+    expect([...root.querySelectorAll(".screen-body > .seller .seller-head strong")].map((e) => e.textContent)).toEqual(["sklep_b"]);
   });
 
   it("switches between variants", async () => {
@@ -322,6 +383,53 @@ describe("App", () => {
     await app.fail(new BlockedError("https://allegro.pl/koszyk", "captcha"));
     expect(root.querySelector("[role=alert]")!.textContent).toContain("Allegro wstrzymało zapytania");
     expect(root.querySelector(".error-icon.important")).not.toBeNull();
+  });
+
+  it("sends an error report with the user's comment when Allegro's format changed", async () => {
+    const app = await mount();
+    await app.click("Optymalizuj koszyk");
+    const error = new AllegroFormatError("$.price", "expected an amount", "https://allegro.pl/oferta/1");
+    await app.fail(error);
+    await app.click("Zgłoś błąd");
+    expect(root.textContent).toContain("Przechowujemy go 90 dni");
+    const comment = root.querySelector<HTMLTextAreaElement>(".report textarea")!;
+    await act(async () => {
+      comment.value = "Kliknąłem dwa razy";
+      comment.dispatchEvent(new Event("input"));
+    });
+    await app.click("Wyślij raport");
+    expect(app.deps.reportError).toHaveBeenCalledWith(error, DEFAULT_SETTINGS, "Kliknąłem dwa razy");
+    expect(root.textContent).toContain("Raport dotarł do autora");
+  });
+
+  it("lets the user try again when the report does not get through", async () => {
+    const app = await mount();
+    vi.mocked(app.deps.reportError).mockRejectedValueOnce(new Error("offline"));
+    await app.click("Optymalizuj koszyk");
+    await app.fail(new Error("bug"));
+    await app.click("Zgłoś błąd");
+    await app.click("Wyślij raport");
+    expect(root.textContent).toContain("Nie udało się wysłać raportu");
+    await app.click("Wyślij raport");
+    expect(app.deps.reportError).toHaveBeenCalledTimes(2);
+    expect(root.textContent).toContain("Raport dotarł do autora");
+  });
+
+  it("offers no report when Allegro stopped us", async () => {
+    const app = await mount();
+    await app.click("Optymalizuj koszyk");
+    await app.fail(new BlockedError("https://allegro.pl/koszyk", "captcha"));
+    expect(root.textContent).not.toContain("Zgłoś błąd");
+  });
+
+  it("offers an error report when the cart does not read", async () => {
+    const error = new AllegroFormatError("$.cartData", "unselected cart items are not supported yet");
+    const app = await mount(async () => {
+      throw error;
+    });
+    await app.click("Zgłoś błąd");
+    await app.click("Wyślij raport");
+    expect(app.deps.reportError).toHaveBeenCalledWith(error, DEFAULT_SETTINGS, "");
   });
 
   it("asks to open the cart when the tab is not the cart", async () => {

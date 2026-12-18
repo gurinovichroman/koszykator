@@ -2,21 +2,24 @@ import type { CurrentCart } from "../domain/types.js";
 import { zl } from "./format.js";
 import { t, type MessageKey } from "./i18n.js";
 import { Icon } from "./icons.js";
+import { ReportButton } from "./report-button.js";
 
 export type CartState =
   | { readonly kind: "loading" }
   | { readonly kind: "ready"; readonly cart: CurrentCart }
-  | { readonly kind: "error"; readonly message: MessageKey };
+  | { readonly kind: "error"; readonly message: MessageKey; readonly error: unknown };
 
 interface Props {
   readonly state: CartState;
   readonly pinned: readonly string[];
   readonly onPinnedChange: (pinned: string[]) => void;
   readonly onReload: () => void;
+  /** Present when the failed read is worth an error report. */
+  readonly onReport?: ((comment: string) => Promise<void>) | undefined;
 }
 
 /** F2: each cart line either keeps its offer or may take the same product from any seller. */
-export function CartLines({ state, pinned, onPinnedChange, onReload }: Props) {
+export function CartLines({ state, pinned, onPinnedChange, onReload, onReport }: Props) {
   return (
     <section class="card" aria-busy={state.kind === "loading"}>
       <div class="card-head">
@@ -42,6 +45,7 @@ export function CartLines({ state, pinned, onPinnedChange, onReload }: Props) {
           {t(state.message)}
         </p>
       )}
+      {state.kind === "error" && onReport && <ReportButton onReport={onReport} compact />}
       {state.kind === "ready" && state.cart.lines.length === 0 && (
         <p class="notice plain" style={{ marginTop: "10px" }}>
           <Icon name="shoppingBag" />

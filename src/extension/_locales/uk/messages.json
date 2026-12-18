@@ -26,6 +26,27 @@
   "hasSmartFromCart": {
     "message": "Як у кошику"
   },
+  "deliverBy": {
+    "message": "Доставка не пізніше"
+  },
+  "deliverByAny": {
+    "message": "Будь-коли"
+  },
+  "deliverByTomorrow": {
+    "message": "Завтра"
+  },
+  "deliverByDayAfter": {
+    "message": "Післязавтра"
+  },
+  "deliverByWeek": {
+    "message": "До 7 днів"
+  },
+  "deliverByDate": {
+    "message": "або до дати"
+  },
+  "deliverByHint": {
+    "message": "За термінами, які Allegro показує зараз. Доставки без вказаного терміну пропускаємо."
+  },
   "yes": {
     "message": "Так"
   },
@@ -43,6 +64,9 @@
   },
   "minSellerRating": {
     "message": "Мінімум позитивних оцінок продавця, %"
+  },
+  "includeUnratedSellers": {
+    "message": "Враховувати продавців без оцінок"
   },
   "onlySmart": {
     "message": "Лише пропозиції зі Smart!"
@@ -149,6 +173,9 @@
   "variantBalanced": {
     "message": "Баланс"
   },
+  "sellerNotRated": {
+    "message": "ще без оцінок"
+  },
   "sellerRating": {
     "message": "$PERCENT$ % позитивних",
     "placeholders": {
@@ -189,6 +216,20 @@
   "openOffer": {
     "message": "пропозиція"
   },
+  "changesTitle": {
+    "message": "Що змінюється"
+  },
+  "sameSellerOtherOffer": {
+    "message": "інша пропозиція того самого продавця"
+  },
+  "unchangedSellers": {
+    "message": "Без змін: $SELLERS$",
+    "placeholders": {
+      "sellers": {
+        "content": "$1"
+      }
+    }
+  },
   "errorNotOnCart": {
     "message": "Відкрийте свій кошик на allegro.pl у цій вкладці й спробуйте ще раз."
   },
@@ -223,6 +264,30 @@
   },
   "details": {
     "message": "Подробиці"
+  },
+  "reportError": {
+    "message": "Повідомити про помилку"
+  },
+  "reportComment": {
+    "message": "Що відбувалося перед помилкою? (необов'язково)"
+  },
+  "reportHint": {
+    "message": "Звіт отримає автор розширення: версію, опис помилки, налаштування й адреси прочитаних сторінок Allegro, а за потреби — сторінки пропозицій і дані кошика (товари, продавці, ціни). Без імені, адреси й даних акаунта. Ми зберігаємо його 90 днів."
+  },
+  "privacyPolicy": {
+    "message": "Політика конфіденційності"
+  },
+  "reportSend": {
+    "message": "Надіслати звіт"
+  },
+  "reportSending": {
+    "message": "Надсилаю…"
+  },
+  "reportSent": {
+    "message": "Дякуємо! Звіт отримав автор."
+  },
+  "reportFailed": {
+    "message": "Не вдалося надіслати звіт. Перевірте з'єднання й спробуйте ще раз."
   },
   "cartTitle": {
     "message": "Кошик"
@@ -359,6 +424,70 @@
   },
   "cartBreaksSettings": {
     "message": "Деякі пропозиції з вашого кошика не відповідають налаштуванням (фільтри або способи доставки) чи їх немає в наявності, тож ми їх замінюємо, хоча дешевше не виходить."
+  },
+  "cartOfferIssue": {
+    "message": "У кошику від $SELLER$: $REASONS$",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueStock": {
+    "message": "у наявності лише $STOCK$ шт.",
+    "placeholders": {
+      "stock": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueCondition": {
+    "message": "стан вимкнено в налаштуваннях"
+  },
+  "issueConditionUnknown": {
+    "message": "невідомий стан"
+  },
+  "issueNotSmart": {
+    "message": "без Smart!, а в налаштуваннях лише Smart!"
+  },
+  "issueRating": {
+    "message": "$PERCENT$ % позитивних оцінок, менше ніж $MIN$ %",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      },
+      "min": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueUnrated": {
+    "message": "продавець ще не має оцінок"
+  },
+  "issueBlocked": {
+    "message": "продавець у списку виключених"
+  },
+  "issueDelivery": {
+    "message": "доставка лише: $METHODS$, а її вимкнено в налаштуваннях",
+    "placeholders": {
+      "methods": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueNoDelivery": {
+    "message": "немає доставки для такої кількості"
+  },
+  "issueLate": {
+    "message": "жодна дозволена доставка не прибуде до $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
   },
   "costsMore": {
     "message": "Цей варіант дорожчий за поточний кошик на $EXTRA$.",

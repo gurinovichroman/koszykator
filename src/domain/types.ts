@@ -42,7 +42,8 @@ export interface Offer {
 export interface Seller {
   readonly sellerId: string;
   readonly login: string;
-  readonly ratingPercent: number;
+  /** Share of positive ratings in percent; null for a seller nobody has rated yet. */
+  readonly ratingPercent: number | null;
   readonly isSuperSeller: boolean;
   readonly deliveryCombineRule: CombineRule;
   /**

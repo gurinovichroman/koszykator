@@ -1,11 +1,14 @@
 import { readFrom } from "../adapter/allegro/json.js";
+import { latestDeliveryDate } from "../adapter/allegro/delivery-time.js";
 import { listingPageUrl, parseListingPage, type ListedOffer } from "../adapter/allegro/listing.js";
 import type { OfferPage } from "../adapter/allegro/offer.js";
+import { todayInPoland, type IsoDate } from "../domain/dates.js";
 import { LISTING_PAGES_PER_PRODUCT, RECHECK_RESERVE_PER_PRODUCT } from "../constants.js";
-import { DELIVERY_METHODS, type Condition, type Offer, type Seller } from "../domain/types.js";
+import { DELIVERY_METHODS, type Condition, type DeliveryMethod, type Offer, type Seller } from "../domain/types.js";
 import type { RequestQueue } from "../net/queue.js";
 import { DEFAULT_SETTINGS } from "../settings/settings.js";
 import type { LoadedCart } from "./cart.js";
+import { carrierArrives, deadlineOf } from "./deadline.js";
 
 export interface Candidates {
   /**
@@ -24,7 +27,10 @@ export interface CandidateFilter {
   readonly conditions: readonly Condition[];
   /** Minimum share of positive seller ratings, in percent. */
   readonly minSellerRating: number;
+  readonly includeUnratedSellers: boolean;
   readonly onlySmart: boolean;
+  /** The latest day the offer must arrive by; null for no limit. */
+  readonly deliverBy: IsoDate | null;
   /** Seller logins, compared without case. */
   readonly blockedSellers: readonly string[];
 }
@@ -42,6 +48,10 @@ export function requiredQty(loaded: LoadedCart): Map<string, number> {
  * offers passing the filter (F3) can cover the quantity, or when Allegro did
  * not sort the list as asked. Filtering comes before taking the N cheapest,
  * so offers the user excluded never crowd out ones they accept.
+ *
+ * The delivery date in the list is the earliest any carrier promises, so an
+ * offer later than `filter.deliverBy` cannot make it by any carrier and is left
+ * out. Each carrier is checked on the offer's own page (pipeline/verify).
  *
  * F6: a seller listed for two or more cart products keeps all its offers of
  * them, even beyond the N cheapest. One parcel from such a seller can reach
@@ -62,9 +72,17 @@ export async function collectCandidates(
   queue: RequestQueue,
   perProduct: number,
   filter: CandidateFilter = DEFAULT_SETTINGS,
+  today: IsoDate = todayInPoland(),
 ): Promise<Candidates> {
   const sellers = new Map<string, Seller>();
+  /** offerId → the earliest day it can arrive, for offers whose list entry names one; read only with a deadline. */
+  const arrives = new Map<string, IsoDate>();
   const blocked = new Set(filter.blockedSellers.map((l) => l.toLowerCase()));
+  // Offers whose entry names no date are kept: their own page decides.
+  const tooLate = (offerId: string) => {
+    const date = arrives.get(offerId);
+    return filter.deliverBy !== null && date !== undefined && date > filter.deliverBy;
+  };
   const usable = (offers: Iterable<ListedOffer>, qty: number) =>
     [...offers].filter((o) => {
       const seller = sellers.get(o.sellerId)!;
@@ -72,7 +90,8 @@ export async function collectCandidates(
         o.stock >= qty &&
         filter.conditions.includes(o.condition) &&
         (!filter.onlySmart || o.isSmart) &&
-        seller.ratingPercent >= filter.minSellerRating &&
+        !tooLate(o.offerId) &&
+        ratingPasses(seller.ratingPercent, filter) &&
         !blocked.has(seller.login.toLowerCase())
       );
     });
@@ -89,7 +108,14 @@ export async function collectCandidates(
     const parsed = readFrom(url, () => parseListingPage(response.text, list.productId));
     list.pagesRead = page;
     list.lastPage = parsed.lastPage;
-    for (const offer of parsed.offers) if (!list.listed.has(offer.offerId)) list.listed.set(offer.offerId, offer);
+    for (const offer of parsed.offers) {
+      if (list.listed.has(offer.offerId)) continue;
+      list.listed.set(offer.offerId, offer);
+      const label = offer.deliveryLabel;
+      if (filter.deliverBy === null || label === null) continue;
+      const date = readFrom(url, () => latestDeliveryDate(label, today));
+      if (date !== null) arrives.set(offer.offerId, date);
+    }
     for (const seller of parsed.sellers) if (!sellers.has(seller.sellerId)) sellers.set(seller.sellerId, seller);
     return parsed;
   };
@@ -122,15 +148,7 @@ export async function collectCandidates(
   const own = loaded.items
     .filter((i) => i.substitutionRule === "sameProduct")
     .map((i) => ({ page: pageOf(i.offerIdOriginal), qty: i.qty }))
-    .filter(
-      ({ page, qty }) =>
-        page.stock >= qty &&
-        page.condition !== null &&
-        filter.conditions.includes(page.condition) &&
-        (!filter.onlySmart || page.isSmart) &&
-        page.sellerRatingPercent >= filter.minSellerRating &&
-        !blocked.has(page.sellerLogin.toLowerCase()),
-    )
+    .filter(({ page, qty }) => filterIssues(page, qty, filter).length === 0)
     .map(({ page }) => page);
   for (const page of [...pinned, ...own]) if (!sellers.has(page.sellerId)) sellers.set(page.sellerId, sellerOf(page));
 
@@ -177,6 +195,74 @@ function cartOffer(page: OfferPage): Offer {
     stock: page.stock,
     deliveryOptions: [],
   };
+}
+
+function ratingPasses(rating: number | null, filter: CandidateFilter): boolean {
+  return rating === null ? filter.includeUnratedSellers : rating >= filter.minSellerRating;
+}
+
+/** Why a cart line's own offer cannot stay in a plan; the panel shows it next to the replacement (PRD, screen «Результат»). */
+export type CartOfferIssue =
+  | { readonly kind: "stock"; readonly stock: number }
+  | { readonly kind: "condition" }
+  | { readonly kind: "conditionUnknown" }
+  | { readonly kind: "notSmart" }
+  | { readonly kind: "rating"; readonly percent: number; readonly min: number }
+  | { readonly kind: "unrated" }
+  | { readonly kind: "blocked" }
+  /** None of the methods it ships the quantity by is allowed; `methods` are the ones it does ship by. */
+  | { readonly kind: "delivery"; readonly methods: readonly DeliveryMethod[] }
+  /** No allowed carrier promises delivery by `by` (F3). */
+  | { readonly kind: "late"; readonly by: IsoDate };
+
+/** The filter (F3) applied to a cart offer, with every reason it fails. */
+function filterIssues(page: OfferPage, qty: number, filter: CandidateFilter): CartOfferIssue[] {
+  const issues: CartOfferIssue[] = [];
+  if (page.stock < qty) issues.push({ kind: "stock", stock: page.stock });
+  if (page.condition === null) issues.push({ kind: "conditionUnknown" });
+  else if (!filter.conditions.includes(page.condition)) issues.push({ kind: "condition" });
+  if (filter.onlySmart && !page.isSmart) issues.push({ kind: "notSmart" });
+  if (!ratingPasses(page.sellerRatingPercent, filter)) {
+    issues.push(
+      page.sellerRatingPercent === null
+        ? { kind: "unrated" }
+        : { kind: "rating", percent: page.sellerRatingPercent, min: filter.minSellerRating },
+    );
+  }
+  const login = page.sellerLogin.toLowerCase();
+  if (filter.blockedSellers.some((l) => l.toLowerCase() === login)) issues.push({ kind: "blocked" });
+  return issues;
+}
+
+/**
+ * Cart line index → why its own offer cannot stay: the filter (F3), stock, or
+ * no allowed delivery method (F4) or none in time. Pinned lines (F2) stay
+ * whatever the settings say and are left out. Delivery is judged as
+ * pipeline/verify prices it: by the largest quantity any line asks of the product.
+ */
+export function cartOfferIssues(
+  loaded: LoadedCart,
+  filter: CandidateFilter,
+  methods: readonly DeliveryMethod[],
+  today: IsoDate = todayInPoland(),
+): Map<number, readonly CartOfferIssue[]> {
+  const deadline = deadlineOf(filter.deliverBy, today);
+  const units = requiredQty(loaded);
+  const result = new Map<number, readonly CartOfferIssue[]>();
+  loaded.items.forEach((item, i) => {
+    if (item.substitutionRule !== "sameProduct") return;
+    const page = loaded.offerPages.get(item.offerIdOriginal);
+    if (!page) throw new Error(`Cart offer ${item.offerIdOriginal} has no offer page`);
+    const issues = filterIssues(page, item.qty, filter);
+    const fitting = page.delivery.filter((d) => d.packageSize >= units.get(item.productId)!);
+    const fits = DELIVERY_METHODS.filter((m) => fitting.some((d) => d.method === m));
+    if (!fits.some((m) => methods.includes(m))) issues.push({ kind: "delivery", methods: fits });
+    else if (deadline && !fitting.some((d) => methods.includes(d.method) && carrierArrives(d, page.offerId, deadline))) {
+      issues.push({ kind: "late", by: deadline.by });
+    }
+    if (issues.length > 0) result.set(i, issues);
+  });
+  return result;
 }
 
 function sellerOf(page: OfferPage): Seller {

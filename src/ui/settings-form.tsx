@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { addDays, isIsoDate, todayInPoland, type IsoDate } from "../domain/dates.js";
 import { DELIVERY_METHODS, type Condition, type DeliveryMethod } from "../domain/types.js";
 import { CONDITIONS, parseLogins, type UserSettings } from "../settings/settings.js";
 import { t, type MessageKey } from "./i18n.js";
@@ -8,6 +9,8 @@ import { formatZloty, parseZloty } from "./money.js";
 interface Props {
   readonly settings: UserSettings;
   readonly onChange: (settings: UserSettings) => void;
+  /** Quick delivery dates count from it; today in Poland unless a test sets it. */
+  readonly today?: IsoDate;
 }
 
 const METHOD_LABEL: Record<DeliveryMethod, MessageKey> = { pickup: "methodPickup", courier: "methodCourier" };
@@ -17,9 +20,16 @@ const HAS_SMART: readonly { readonly value: string; readonly label: MessageKey }
   { value: "true", label: "yes" },
   { value: "false", label: "no" },
 ];
+/** Quick choices for the latest delivery day: days from today, or no limit. */
+const DELIVER_BY: readonly { readonly days: number | null; readonly label: MessageKey }[] = [
+  { days: null, label: "deliverByAny" },
+  { days: 1, label: "deliverByTomorrow" },
+  { days: 2, label: "deliverByDayAfter" },
+  { days: 7, label: "deliverByWeek" },
+];
 
 /** F3 and F4 settings. Each valid edit is passed on at once; invalid text stays in the field, marked. */
-export function SettingsForm({ settings, onChange }: Props) {
+export function SettingsForm({ settings, onChange, today = todayInPoland() }: Props) {
   const set = (patch: Partial<UserSettings>) => onChange({ ...settings, ...patch });
   const hasSmart = settings.hasSmart === null ? "cart" : String(settings.hasSmart);
 
@@ -74,6 +84,7 @@ export function SettingsForm({ settings, onChange }: Props) {
               ))}
             </div>
           </div>
+          <DeliverByField value={settings.deliverBy} today={today} onChange={(deliverBy) => set({ deliverBy })} />
         </div>
       </section>
 
@@ -103,6 +114,14 @@ export function SettingsForm({ settings, onChange }: Props) {
           </div>
           <PercentField label={t("minSellerRating")} value={settings.minSellerRating} onValid={(minSellerRating) => set({ minSellerRating })} />
           <label class="check">
+            <input
+              type="checkbox"
+              checked={settings.includeUnratedSellers}
+              onChange={(e) => set({ includeUnratedSellers: e.currentTarget.checked })}
+            />
+            {t("includeUnratedSellers")}
+          </label>
+          <label class="check">
             <input type="checkbox" checked={settings.onlySmart} onChange={(e) => set({ onlySmart: e.currentTarget.checked })} />
             {t("onlySmart")}
           </label>
@@ -117,6 +136,44 @@ export function SettingsForm({ settings, onChange }: Props) {
         </div>
       </section>
     </form>
+  );
+}
+
+function DeliverByField({ value, today, onChange }: { value: IsoDate | null; today: IsoDate; onChange: (date: IsoDate | null) => void }) {
+  const first = addDays(today, 1);
+  return (
+    <div>
+      <span class="field-label" id="deliver-by">
+        {t("deliverBy")}
+      </span>
+      <div class="segmented" role="radiogroup" aria-labelledby="deliver-by">
+        {DELIVER_BY.map(({ days, label }) => {
+          const date = days === null ? null : addDays(today, days);
+          return (
+            <label key={label}>
+              <input type="radio" name="deliverBy" checked={value === date} onChange={() => onChange(date)} />
+              {t(label)}
+            </label>
+          );
+        })}
+      </div>
+      <label class="row deliver-by-date">
+        <span>{t("deliverByDate")}</span>
+        <input
+          type="date"
+          min={first}
+          value={value ?? ""}
+          onChange={(e) => {
+            const next = e.currentTarget.value;
+            if (next === "") onChange(null);
+            // Delivery cannot come today; an earlier day typed by hand is not a choice.
+            else if (isIsoDate(next) && next >= first) onChange(next);
+            else e.currentTarget.value = value ?? "";
+          }}
+        />
+      </label>
+      {value !== null && <p class="card-hint">{t("deliverByHint")}</p>}
+    </div>
   );
 }
 

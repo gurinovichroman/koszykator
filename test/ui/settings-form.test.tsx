@@ -18,9 +18,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const TODAY = "2026-12-18";
+const PICKUP_ONLY: UserSettings = { ...DEFAULT_SETTINGS, methods: ["pickup"] };
+
 function mount(settings: UserSettings = DEFAULT_SETTINGS) {
   const onChange = vi.fn<(s: UserSettings) => void>();
-  act(() => render(<SettingsForm settings={settings} onChange={onChange} />, root));
+  act(() => render(<SettingsForm settings={settings} onChange={onChange} today={TODAY} />, root));
   const byLabel = (text: string) =>
     [...root.querySelectorAll("label")].find((l) => l.textContent?.includes(text))!.querySelector("input, select, textarea")!;
   return { onChange, byLabel };
@@ -40,16 +43,55 @@ describe("SettingsForm", () => {
     expect(root.textContent).toContain("Tylko oferty ze Smart!");
   });
 
-  it("does not let the last delivery method be turned off", () => {
+  it("offers both delivery methods by default", () => {
     const { byLabel } = mount();
+    expect((byLabel("Punkt odbioru") as HTMLInputElement).checked).toBe(true);
+    expect((byLabel("Kurier") as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("does not let the last delivery method be turned off", () => {
+    const { byLabel } = mount(PICKUP_ONLY);
     expect((byLabel("Punkt odbioru") as HTMLInputElement).disabled).toBe(true);
     expect((byLabel("Kurier") as HTMLInputElement).disabled).toBe(false);
   });
 
   it("adds a delivery method", () => {
-    const { onChange, byLabel } = mount();
+    const { onChange, byLabel } = mount(PICKUP_ONLY);
     act(() => (byLabel("Kurier") as HTMLInputElement).click());
     expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, methods: ["pickup", "courier"] });
+  });
+
+  it("sets the latest delivery day by a quick choice", () => {
+    const { onChange } = mount();
+    const options = [...root.querySelectorAll<HTMLLabelElement>('[aria-labelledby="deliver-by"] label')];
+    expect(options.map((l) => l.textContent)).toEqual(["Bez limitu", "Jutro", "Pojutrze", "Do 7 dni"]);
+    expect(options[0]!.querySelector("input")!.checked).toBe(true);
+    act(() => options[2]!.querySelector("input")!.click());
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, deliverBy: "2026-12-20" });
+    act(() => options[3]!.querySelector("input")!.click());
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, deliverBy: "2026-12-25" });
+  });
+
+  it("sets the latest delivery day by date, from tomorrow on", () => {
+    const { onChange, byLabel } = mount({ ...DEFAULT_SETTINGS, deliverBy: "2026-12-19" });
+    const tomorrow = root.querySelectorAll<HTMLInputElement>('[aria-labelledby="deliver-by"] input')[1]!;
+    expect(tomorrow.checked).toBe(true);
+    expect(root.textContent).toContain("Dostawy bez podanego terminu pomijamy");
+    const date = byLabel("lub do dnia") as HTMLInputElement;
+    expect(date.value).toBe("2026-12-19");
+    expect(date.min).toBe("2026-12-19");
+    const pick = (value: string) =>
+      act(() => {
+        date.value = value;
+        date.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    pick("2026-12-23");
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, deliverBy: "2026-12-23" });
+    onChange.mockClear();
+    pick(TODAY);
+    expect(onChange).not.toHaveBeenCalled();
+    pick("");
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, deliverBy: null });
   });
 
   it("passes on a valid Smart threshold and holds back an invalid one", () => {
@@ -70,6 +112,14 @@ describe("SettingsForm", () => {
     onChange.mockClear();
     type(byLabel("Minimum pozytywnych ocen"), "120");
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("lets sellers with no ratings yet be left out", () => {
+    const { onChange, byLabel } = mount();
+    const box = byLabel("Uwzględniaj sprzedających bez ocen") as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    act(() => box.click());
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, includeUnratedSellers: false });
   });
 
   it("saves blocked sellers when the field is left", () => {

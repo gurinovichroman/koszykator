@@ -15,3 +15,10 @@ export function errorMessage(e: unknown): MessageKey {
   if (e instanceof Error && e.name === "CartPageUnreachableError") return "errorReloadCart";
   return "errorUnknown";
 }
+
+/** Errors worth a report: ours or Allegro's format, not the user's tab or Allegro's block. */
+const REPORTABLE: ReadonlySet<MessageKey> = new Set(["errorFormat", "errorDeliveryRule", "errorBudget", "errorUnknown"]);
+
+export function isReportable(message: MessageKey): boolean {
+  return REPORTABLE.has(message);
+}

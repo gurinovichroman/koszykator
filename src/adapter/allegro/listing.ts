@@ -11,6 +11,8 @@ export interface ListedOffer {
   readonly condition: Condition;
   readonly stock: number;
   readonly lowestDelivery: Grosze;
+  /** Allegro's delivery-time badge, the earliest any carrier promises; read with latestDeliveryDate. null when the entry has none. */
+  readonly deliveryLabel: string | null;
 }
 
 export interface ListingPage {
@@ -39,7 +41,8 @@ export function listingPageUrl(listingUrl: string, page: number): string {
 /**
  * Reads a product's all-offers page (allegro.pl/oferty-produktu/…). Sponsored
  * entries repeat regular ones and are merged; multipacks ("Wielopak N sztuk"),
- * other products and conditions we cannot classify are left out.
+ * other products, conditions we cannot classify and offers that cannot be put
+ * in the cart are left out.
  */
 export function parseListingPage(html: string, productId: string): ListingPage {
   const items = findJsonBlock(html, "__listing_StoreState").get("__listing_StoreState").get("items");
@@ -77,6 +80,8 @@ function readElement(el: Node, productId: string): { offer: ListedOffer; seller:
   if (has(el, "productSetLabel")) return null;
   const condition = readCondition(el.get("parameters"));
   if (!condition) return null;
+  // Such offers (seen from a pharmacy) also carry no delivery prices; a plan could not use them anyway.
+  if (!el.get("cartAvailable").bool()) return null;
 
   const offerId = numericId(el.get("offerId"));
   if (el.get("id").str() !== offerId) el.get("id").fail(`expected ${offerId}`);
@@ -91,7 +96,7 @@ function readElement(el: Node, productId: string): { offer: ListedOffer; seller:
   const seller: Seller = {
     sellerId: numericId(s.get("id")),
     login: s.get("login").str(),
-    ratingPercent: s.get("positiveFeedbackPercent").percent(),
+    ratingPercent: readRating(s),
     isSuperSeller: s.get("superSeller").bool(),
     // The listing says nothing about how the seller combines delivery or
     // whether it has its own free-delivery threshold; the offer page does.
@@ -109,9 +114,24 @@ function readElement(el: Node, productId: string): { offer: ListedOffer; seller:
       condition,
       stock: el.get("quantity").positiveInt(),
       lowestDelivery,
+      deliveryLabel: readDeliveryLabel(el),
     },
     seller,
   };
+}
+
+// The badge is text parts between icons: "dostawa jutro " and "– kup do 18:20".
+function readDeliveryLabel(el: Node): string | null {
+  if (!has(el, "badges") || !has(el.get("badges"), "logistics")) return null;
+  const texts = el
+    .get("badges")
+    .get("logistics")
+    .get("labels")
+    .items()
+    .flatMap((l) => l.get("labelParts").items())
+    .filter((p) => has(p, "text"))
+    .map((p) => p.get("text").str());
+  return texts.length > 0 ? texts.join("").trim() : null;
 }
 
 function readCondition(parameters: Node): Condition | null {
@@ -134,6 +154,13 @@ function readSmart(el: Node): boolean {
     .map((p) => p.get("text").str());
   if (!texts.includes("Smart!")) el.get("freebox").fail('expected a "Smart!" label');
   return true;
+}
+
+// A seller nobody has rated yet comes without both the share and the count.
+function readRating(seller: Node): number | null {
+  if (has(seller, "positiveFeedbackPercent")) return seller.get("positiveFeedbackPercent").percent();
+  if (has(seller, "positiveFeedbackCount")) seller.get("positiveFeedbackPercent").fail("expected along with positiveFeedbackCount");
+  return null;
 }
 
 function has(node: Node, key: string): boolean {

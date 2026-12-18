@@ -7,6 +7,7 @@ import type { Solver } from "../optimizer/index.js";
 import { optimizeCart, type OptimizeResult, type Progress, type Stage } from "../pipeline/optimize.js";
 import type { UserSettings } from "../settings/settings.js";
 import { loadHighs } from "../solver/highs.js";
+import { RunTrace, withTrace } from "./error-report.js";
 import { fetchThroughTab } from "./tab-fetch.js";
 
 export interface Run {
@@ -47,23 +48,30 @@ async function activeCartTab(): Promise<number> {
 }
 
 /** The cart open in the active tab, for choosing which lines to pin (F2): one request, through its own queue. */
-export async function readCart(): Promise<CurrentCart> {
-  const queue = new RequestQueue({
-    minIntervalMs: MIN_REQUEST_INTERVAL_MS,
-    budget: 1,
-    fetch: fetchThroughTab(await activeCartTab()),
-    detectBlock: detectAllegroBlock,
-  });
-  const page = await queue.get(CART_URL);
-  if (page.status !== 200) throw new Error(`Cart page answered ${page.status}`);
-  return parseCartPage(page.text);
+export function readCart(): Promise<CurrentCart> {
+  const trace = new RunTrace();
+  return withTrace(
+    trace,
+    (async () => {
+      const queue = new RequestQueue({
+        minIntervalMs: MIN_REQUEST_INTERVAL_MS,
+        budget: 1,
+        fetch: trace.wrap(fetchThroughTab(await activeCartTab())),
+        detectBlock: detectAllegroBlock,
+      });
+      const page = await queue.get(CART_URL);
+      if (page.status !== 200) throw new Error(`Cart page answered ${page.status}`);
+      return parseCartPage(page.text);
+    })(),
+  );
 }
 
 /** Optimizes the cart open in the active tab; requests go through that tab's content script. */
 export function startOptimization(settings: UserSettings, onProgress: (progress: Progress) => void): Run {
   let stopped = false;
+  const trace = new RunTrace();
   const done = (async () => {
-    const throughTab = fetchThroughTab(await activeCartTab());
+    const throughTab = trace.wrap(fetchThroughTab(await activeCartTab()));
     let stage: Stage = "cart";
     let requests = 0;
     const fetchFn: FetchFn = (url, init) => {
@@ -88,5 +96,5 @@ export function startOptimization(settings: UserSettings, onProgress: (progress:
       },
     });
   })();
-  return { done, stop: () => (stopped = true) };
+  return { done: withTrace(trace, done), stop: () => (stopped = true) };
 }

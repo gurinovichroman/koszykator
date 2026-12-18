@@ -9,7 +9,7 @@ export const DEFAULT_SMART_THRESHOLD: Readonly<Record<DeliveryMethod, Grosze>> =
 
 export const CANDIDATES_PER_PRODUCT = 30;
 /** F3 default minimum share of positive seller ratings, in percent. */
-export const DEFAULT_MIN_SELLER_RATING = 95;
+export const DEFAULT_MIN_SELLER_RATING = 50;
 /** F6 reads a product's all-offers list up to this page, looking for shared sellers' offers. */
 export const LISTING_PAGES_PER_PRODUCT = 3;
 /** Requests per cart product kept for re-checking plan offers; F6 page reads never touch them. */
@@ -34,3 +34,6 @@ export const APPLIED_TOTAL_TOLERANCE: Grosze = 100;
 
 export const SPIKE_PRODUCT_COUNT = 3;
 export const SPIKE_COMPETITOR_OFFER_COUNT = 3;
+
+/** An error report keeps this many of the last Allegro pages besides the cart: enough for all offer pages of a 15-line cart. */
+export const REPORT_PAGES_KEPT = 20;

@@ -31,11 +31,11 @@ The cheapest combination is found exactly, not guessed: the extension solves a m
 
 ## Privacy and safety
 
-- Runs entirely in your browser. Your cart, login and address never leave it: the only site it talks to is allegro.pl.
+- Runs entirely in your browser. Your cart, login and address never leave it: the only site it talks to is allegro.pl. The one exception is an error report, sent only when you click to send it (see Feedback).
 - No analytics, no ads, no servers of its own, no third-party scripts.
 - Queries allegro.pl only after your click, slowly and within a request budget. If Allegro shows a captcha or blocks a request, it stops right away.
 - Never places or pays for an order and never changes your cart on its own. Every change is made by you.
-- Permissions: `storage` (your settings), `sidePanel` (the interface) and access to `https://allegro.pl/*` only.
+- Permissions: `storage` (your settings), `sidePanel` (the interface) and access to `https://allegro.pl/*` only. The panel's content security policy blocks every connection outside the extension except to the error report server; requests to allegro.pl go from the cart page.
 
 Full privacy policy: [PRIVACY.md](PRIVACY.md).
 
@@ -58,7 +58,7 @@ npm run build:extension   # unpacked extension in dist/extension
 
 ## Feedback
 
-Have an idea or a wish? Share it in [Discussions → Ideas](https://github.com/gurinovichroman/koszykator/discussions/categories/ideas). Found a wrong price, an error, or a cart Koszykator can't read? [Open an issue](https://github.com/gurinovichroman/koszykator/issues). Allegro changes its pages from time to time; when the extension meets a format it doesn't know, it stops with an error instead of showing a price it isn't sure about.
+Have an idea or a wish? Share it in [Discussions → Ideas](https://github.com/gurinovichroman/koszykator/discussions/categories/ideas). Found a wrong price, an error, or a cart Koszykator can't read? [Open an issue](https://github.com/gurinovichroman/koszykator/issues). If the panel shows an error, click **Report the error** there and send the report: it goes to our report server ([server/](server)), which keeps it for 90 days and opens a private issue for the developer. The report may hold your cart's products, sellers and prices, never your name, address or account id. Allegro changes its pages from time to time; when the extension meets a format it doesn't know, it stops with an error instead of showing a price it isn't sure about.
 
 ## Po polsku
 

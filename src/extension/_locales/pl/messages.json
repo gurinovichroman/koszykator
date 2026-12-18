@@ -26,6 +26,27 @@
   "hasSmartFromCart": {
     "message": "Jak w koszyku"
   },
+  "deliverBy": {
+    "message": "Dostawa najpóźniej"
+  },
+  "deliverByAny": {
+    "message": "Bez limitu"
+  },
+  "deliverByTomorrow": {
+    "message": "Jutro"
+  },
+  "deliverByDayAfter": {
+    "message": "Pojutrze"
+  },
+  "deliverByWeek": {
+    "message": "Do 7 dni"
+  },
+  "deliverByDate": {
+    "message": "lub do dnia"
+  },
+  "deliverByHint": {
+    "message": "Według terminów, które Allegro podaje teraz. Dostawy bez podanego terminu pomijamy."
+  },
   "yes": {
     "message": "Tak"
   },
@@ -43,6 +64,9 @@
   },
   "minSellerRating": {
     "message": "Minimum pozytywnych ocen sprzedającego, %"
+  },
+  "includeUnratedSellers": {
+    "message": "Uwzględniaj sprzedających bez ocen"
   },
   "onlySmart": {
     "message": "Tylko oferty ze Smart!"
@@ -149,6 +173,9 @@
   "variantBalanced": {
     "message": "Równowaga"
   },
+  "sellerNotRated": {
+    "message": "brak ocen"
+  },
   "sellerRating": {
     "message": "$PERCENT$ % pozytywnych",
     "placeholders": {
@@ -189,6 +216,20 @@
   "openOffer": {
     "message": "oferta"
   },
+  "changesTitle": {
+    "message": "Co się zmienia"
+  },
+  "sameSellerOtherOffer": {
+    "message": "inna oferta tego samego sprzedawcy"
+  },
+  "unchangedSellers": {
+    "message": "Bez zmian: $SELLERS$",
+    "placeholders": {
+      "sellers": {
+        "content": "$1"
+      }
+    }
+  },
   "errorNotOnCart": {
     "message": "Otwórz swój koszyk na allegro.pl w tej karcie i spróbuj ponownie."
   },
@@ -223,6 +264,30 @@
   },
   "details": {
     "message": "Szczegóły"
+  },
+  "reportError": {
+    "message": "Zgłoś błąd"
+  },
+  "reportComment": {
+    "message": "Co się działo przed błędem? (nieobowiązkowo)"
+  },
+  "reportHint": {
+    "message": "Raport trafi do autora rozszerzenia: wersja, opis błędu, ustawienia i adresy odczytanych stron Allegro, a jeśli trzeba — strony ofert i dane koszyka (produkty, sprzedający, ceny). Bez imienia, adresu i danych konta. Przechowujemy go 90 dni."
+  },
+  "privacyPolicy": {
+    "message": "Polityka prywatności"
+  },
+  "reportSend": {
+    "message": "Wyślij raport"
+  },
+  "reportSending": {
+    "message": "Wysyłam…"
+  },
+  "reportSent": {
+    "message": "Dziękujemy! Raport dotarł do autora."
+  },
+  "reportFailed": {
+    "message": "Nie udało się wysłać raportu. Sprawdź połączenie i spróbuj ponownie."
   },
   "cartTitle": {
     "message": "Koszyk"
@@ -359,6 +424,70 @@
   },
   "cartBreaksSettings": {
     "message": "Niektóre oferty z Twojego koszyka nie spełniają ustawień (filtry lub sposoby dostawy) albo są niedostępne, więc je zamieniamy, choć taniej nie wychodzi."
+  },
+  "cartOfferIssue": {
+    "message": "W koszyku od $SELLER$: $REASONS$",
+    "placeholders": {
+      "seller": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueStock": {
+    "message": "dostępne tylko $STOCK$ szt.",
+    "placeholders": {
+      "stock": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueCondition": {
+    "message": "stan wyłączony w ustawieniach"
+  },
+  "issueConditionUnknown": {
+    "message": "nieznany stan"
+  },
+  "issueNotSmart": {
+    "message": "bez Smart!, a w ustawieniach tylko Smart!"
+  },
+  "issueRating": {
+    "message": "$PERCENT$ % pozytywnych ocen, mniej niż $MIN$ %",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      },
+      "min": {
+        "content": "$2"
+      }
+    }
+  },
+  "issueUnrated": {
+    "message": "sprzedawca nie ma jeszcze ocen"
+  },
+  "issueBlocked": {
+    "message": "sprzedawca jest na liście wykluczonych"
+  },
+  "issueDelivery": {
+    "message": "dostawa tylko: $METHODS$, a ta jest wyłączona w ustawieniach",
+    "placeholders": {
+      "methods": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueNoDelivery": {
+    "message": "brak dostawy dla tej liczby sztuk"
+  },
+  "issueLate": {
+    "message": "żadna dozwolona dostawa nie dotrze do $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
   },
   "costsMore": {
     "message": "Ten wariant kosztuje o $EXTRA$ więcej niż obecny koszyk.",

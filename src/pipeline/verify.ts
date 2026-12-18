@@ -15,6 +15,7 @@ import {
 } from "../optimizer/index.js";
 import { requiredQty, type Candidates } from "./candidates.js";
 import type { LoadedCart } from "./cart.js";
+import { carrierArrives, type Deadline } from "./deadline.js";
 
 export interface VerifyInput {
   readonly loaded: LoadedCart;
@@ -24,6 +25,8 @@ export interface VerifyInput {
   readonly solver: Solver;
   readonly timeLimitS: number;
   readonly variants: VariantSettings;
+  /** F3: carriers that do not promise delivery by it are left out, except for pinned offers (F2). */
+  readonly deadline?: Deadline | null;
 }
 
 /**
@@ -53,6 +56,8 @@ export async function findVerifiedPlans(input: VerifyInput): Promise<VerifiedPla
   const byProduct = new Map([...candidates.byProduct].map(([productId, offers]) => [productId, [...offers]]));
   const checked = new Set<string>();
   const sellers = new Map(candidates.sellers);
+  const pinned = new Set(loaded.items.filter((i) => i.substitutionRule === "exact").map((i) => i.offerIdOriginal));
+  const deadline = input.deadline ?? null;
 
   const apply = (page: OfferPage) => {
     const offers = byProduct.get(page.productId);
@@ -67,7 +72,7 @@ export async function findVerifiedPlans(input: VerifyInput): Promise<VerifiedPla
       price: page.price,
       isSmart: page.isSmart,
       stock: page.stock,
-      deliveryOptions: deliveryOptions(page, qty.get(page.productId)!, settings),
+      deliveryOptions: deliveryOptions(page, qty.get(page.productId)!, settings, pinned.has(page.offerId) ? null : deadline),
     };
     checked.add(page.offerId);
     const seller = sellers.get(page.sellerId);
@@ -141,14 +146,22 @@ function keepCart(variants: PlanVariant[], problem: Problem, loaded: LoadedCart,
 /**
  * Per method: the cheapest Smart carrier, plus the cheapest carrier overall
  * when it is cheaper still (it then ships as a regular, non-Smart parcel).
- * Carriers whose parcel cannot hold `qty` items are left out. Ties go to the
+ * Carriers whose parcel cannot hold `qty` items or that do not promise delivery
+ * by the deadline are left out. Ties go to the
  * carrier first by name, so offers sharing a seller's price list name the same
  * carrier and are priced as one parcel (optimizer/problem parcelDelivery).
  */
-export function deliveryOptions(page: OfferPage, qty: number, settings: OptimizerSettings): DeliveryOption[] {
+export function deliveryOptions(
+  page: OfferPage,
+  qty: number,
+  settings: OptimizerSettings,
+  deadline: Deadline | null = null,
+): DeliveryOption[] {
   const options: DeliveryOption[] = [];
   for (const method of DELIVERY_METHODS) {
-    const fitting = page.delivery.filter((d) => d.method === method && d.packageSize >= qty);
+    const fitting = page.delivery.filter(
+      (d) => d.method === method && d.packageSize >= qty && (!deadline || carrierArrives(d, page.offerId, deadline)),
+    );
     let smart: DeliveryOption | undefined;
     let any: DeliveryOption | undefined;
     for (const d of fitting) {
