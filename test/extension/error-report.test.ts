@@ -71,6 +71,7 @@ describe("buildErrorReport", () => {
       fields: { path: "$.offer.price", detail: "expected an amount", source: "https://allegro.pl/oferta/1" },
     });
     expect(report.settings.pinnedOffers).toBe(2);
+    expect(report.error.fields).not.toHaveProperty("name");
     expect(report.requests).toHaveLength(3);
     expect(report).toMatchObject({ extensionVersion: "1.2.3", createdAt: "2026-12-18T10:20:30.456Z", language: "pl" });
   });

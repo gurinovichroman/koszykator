@@ -162,7 +162,8 @@ function describeError(e: unknown, depth = 0): ErrorInfo {
   if (!(e instanceof Error)) return { name: typeof e, message: String(e) };
   const fields = Object.fromEntries(
     Object.entries(e).filter(
-      ([key, value]) => key !== "cause" && (value === null || ["string", "number", "boolean"].includes(typeof value)),
+      ([key, value]) =>
+        !["name", "message", "stack", "cause"].includes(key) && (value === null || ["string", "number", "boolean"].includes(typeof value)),
     ),
   ) as Record<string, string | number | boolean | null>;
   return {
